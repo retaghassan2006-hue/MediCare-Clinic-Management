@@ -1,0 +1,43 @@
+@model List<MediCare.Data.Models.MedicalRecord>
+@{
+    ViewData["Title"] = "Medical Records";
+    Layout = "_WorkspaceLayout";
+}
+@if (!Model.Any())
+{
+    <div class="card card-mc p-5 text-center"><h2 class="h5">No medical records yet</h2><p class="text-muted-mc mb-0">Records appear here after your first completed visit.</p></div>
+}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card card-mc p-4">
+            <h2 class="h5 mb-3">Visit timeline</h2>
+            @foreach (var r in Model)
+            {
+                <div class="border-start border-3 ps-3 pb-4" style="border-color: var(--mc-teal) !important;">
+                    <strong>@r.CreatedAt.ToString("dddd, dd MMM yyyy")</strong> — @r.Doctor?.ApplicationUser?.FullName (@r.Doctor?.Specialization?.Name)
+                    <p class="mb-1 mt-1"><strong>Diagnosis:</strong> @r.Diagnosis</p>
+                    @if (!string.IsNullOrWhiteSpace(r.Symptoms)) { <p class="small text-muted-mc mb-1"><strong>Symptoms:</strong> @r.Symptoms</p> }
+                    @if (!string.IsNullOrWhiteSpace(r.TreatmentNotes)) { <p class="small text-muted-mc mb-1"><strong>Treatment:</strong> @r.TreatmentNotes</p> }
+                    @if (r.Prescriptions.Any()) { <a class="btn btn-sm btn-outline-teal" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@r.Prescriptions.First().Id">View prescription</a> }
+                    <a class="btn btn-sm btn-outline-secondary" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@r.Id">Full record</a>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Documents &amp; X-rays</h2>
+            @{
+                var docs = Model.SelectMany(m => m.Documents).ToList();
+            }
+            @if (!docs.Any()) { <p class="text-muted-mc small mb-0">No documents uploaded yet. Your doctor can attach test results and X-rays to a visit.</p> }
+            @foreach (var d in docs)
+            {
+                <div class="d-flex justify-content-between align-items-center border-top py-2">
+                    <span class="small">@d.FileName</span>
+                    <a class="btn btn-sm btn-outline-teal" asp-controller="MedicalRecords" asp-action="DownloadDocument" asp-route-id="@d.Id">View</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

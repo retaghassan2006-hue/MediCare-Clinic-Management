@@ -1,0 +1,22 @@
+@model MediCare.Data.Models.Appointment
+@{
+    ViewData["Title"] = "Reschedule appointment";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4" style="max-width:640px">
+    <p class="eyebrow mb-1">Reschedule</p>
+    <h2 class="h4">@Model.Doctor?.ApplicationUser?.FullName — @Model.Doctor?.Specialization?.Name</h2>
+    <p class="text-muted-mc">Current time: <strong>@Model.AppointmentDateTime.ToString("dddd, dd MMM yyyy HH:mm")</strong>. After rescheduling, the appointment goes back to <strong>Pending</strong> so the doctor can confirm the new time.</p>
+    <p class="small text-muted-mc">Tip: check the doctor's free slots on their <a asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.DoctorId">profile page</a> first — the doctor works Mon–Fri, 9:00 AM – 5:00 PM.</p>
+    <form asp-action="Reschedule" method="post" class="d-grid gap-3">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div>
+            <label class="form-label" for="newDateTime">New date &amp; time</label>
+            <input id="newDateTime" name="newDateTime" type="datetime-local" class="form-control" required min="@DateTime.Now.AddHours(1).ToString("yyyy-MM-ddTHH:mm")" value="@Model.AppointmentDateTime.ToString("yyyy-MM-ddTHH:mm")" />
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-teal" type="submit">Save new time</button>
+            <a class="btn btn-outline-teal" asp-action="Index">Cancel</a>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,25 @@
+@model List<MediCare.Data.Models.Patient>
+@{
+    ViewData["Title"] = "Manage Patients";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4">
+    <h2 class="h5 mb-3">All patients (@Model.Count)</h2>
+    <div class="table-responsive">
+        <table class="table table-mc">
+            <thead><tr><th>Patient</th><th>Blood group</th><th>Allergies</th><th>Emergency contact</th><th>Joined</th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><strong>@p.ApplicationUser?.FullName</strong><br /><span class="small text-muted-mc">@p.ApplicationUser?.Email &middot; @p.ApplicationUser?.PhoneNumber</span></td>
+                        <td>@(p.BloodGroup ?? "—")</td>
+                        <td>@(p.Allergies ?? "—")</td>
+                        <td>@(p.EmergencyContact ?? "—")</td>
+                        <td>@p.CreatedAt.ToString("dd MMM yyyy")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

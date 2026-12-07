@@ -1,0 +1,44 @@
+@model MediCare.Services.Interfaces.AdminStats
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_WorkspaceLayout";
+    var monthly = ViewBag.Monthly as List<MediCare.Services.Interfaces.MonthlyStat> ?? new();
+    var popular = ViewBag.PopularDoctors as List<MediCare.Services.Interfaces.NameCount> ?? new();
+}
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card card-mc p-4"><p class="eyebrow mb-1">Doctors</p><h2 class="h3 mb-0">@Model.TotalDoctors</h2><span class="small text-muted-mc">@Model.PendingDoctors pending approval</span></div></div>
+    <div class="col-md-3"><div class="card card-mc p-4"><p class="eyebrow mb-1">Patients</p><h2 class="h3 mb-0">@Model.TotalPatients</h2></div></div>
+    <div class="col-md-3"><div class="card card-mc p-4"><p class="eyebrow mb-1">Appointments</p><h2 class="h3 mb-0">@Model.TotalAppointments</h2><span class="small text-muted-mc">@Model.TodayAppointments today &middot; @Model.PendingAppointments pending</span></div></div>
+    <div class="col-md-3"><div class="card card-mc p-4"><p class="eyebrow mb-1">Revenue</p><h2 class="h3 mb-0">@Model.Revenue.ToString("0") EGP</h2><span class="small text-muted-mc">Confirmed + completed visits</span></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Appointments — last 6 months</h2>
+            <canvas id="monthlyChart" height="180"></canvas>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Most popular doctors</h2>
+            @if (!popular.Any()) { <p class="text-muted-mc mb-0">No appointments yet.</p> }
+            @foreach (var d in popular)
+            {
+                <div class="d-flex justify-content-between border-top py-2"><span>@d.Name</span><strong>@d.Count visit(s)</strong></div>
+            }
+            <div class="d-grid gap-2 mt-3">
+                <a class="btn btn-teal" asp-action="Doctors">Review doctor approvals (@Model.PendingDoctors pending)</a>
+                <a class="btn btn-outline-teal" asp-action="Reports">Full reports &amp; export</a>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script>
+    new Chart(document.getElementById("monthlyChart"), {
+        type: "bar",
+        data: { labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthly.Select(m => m.Month))), datasets: [{ label: "Appointments", data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(monthly.Select(m => m.Count))), backgroundColor: "#1B7780", borderRadius: 8 }] },
+        options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+</script>
+}

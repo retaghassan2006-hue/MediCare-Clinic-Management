@@ -1,0 +1,18 @@
+@model MediCare.Web.ViewModels.MedicalRecordViewModel
+@{
+    ViewData["Title"] = "New Medical Record";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4" style="max-width:720px">
+    <p class="eyebrow mb-1">New visit record</p>
+    <h2 class="h4">Medical record for @Model.PatientName</h2>
+    <form asp-action="Create" method="post" class="d-grid gap-3 mt-3">
+        <input type="hidden" asp-for="PatientId" />
+        <input type="hidden" asp-for="AppointmentId" />
+        <div><label class="form-label" asp-for="Diagnosis"></label><input asp-for="Diagnosis" class="form-control" placeholder="e.g. Acute bronchitis" /><span asp-validation-for="Diagnosis" class="text-danger small"></span></div>
+        <div><label class="form-label" asp-for="Symptoms"></label><textarea asp-for="Symptoms" rows="3" class="form-control" placeholder="Reported symptoms..."></textarea></div>
+        <div><label class="form-label" asp-for="TreatmentNotes"></label><textarea asp-for="TreatmentNotes" rows="3" class="form-control" placeholder="Treatment plan and notes..."></textarea></div>
+        <button class="btn btn-teal" type="submit">Save record &amp; continue to prescription</button>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

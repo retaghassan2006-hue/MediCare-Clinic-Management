@@ -1,0 +1,29 @@
+@model MediCare.Web.ViewModels.RegisterDoctorViewModel
+@{
+    ViewData["Title"] = "Register as a doctor";
+    Layout = "_AuthLayout";
+}
+<div class="card card-mc p-4 p-md-5">
+    <p class="eyebrow mb-1">Join MediCare</p>
+    <h1 class="h3 mb-1">Create your doctor account</h1>
+    <p class="text-muted-mc small">New doctor accounts need admin approval before patients can book with you.</p>
+    <form asp-action="RegisterDoctor" method="post" class="d-grid gap-3 mt-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+        <div><label class="form-label" asp-for="FullName"></label><input asp-for="FullName" class="form-control" placeholder="Dr. Jane Smith" /><span asp-validation-for="FullName" class="text-danger small"></span></div>
+        <div><label class="form-label" asp-for="Email"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+        <div class="row g-2">
+            <div class="col-6"><label class="form-label" asp-for="Password"></label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger small"></span></div>
+            <div class="col-6"><label class="form-label" asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" class="form-control" /><span asp-validation-for="ConfirmPassword" class="text-danger small"></span></div>
+        </div>
+        <div class="row g-2">
+            <div class="col-6"><label class="form-label" asp-for="SpecializationId">Specialization</label><select asp-for="SpecializationId" asp-items="ViewBag.Specializations" class="form-select"></select><span asp-validation-for="SpecializationId" class="text-danger small"></span></div>
+            <div class="col-6"><label class="form-label" asp-for="ConsultationFee">Consultation fee (EGP)</label><input asp-for="ConsultationFee" class="form-control" /><span asp-validation-for="ConsultationFee" class="text-danger small"></span></div>
+        </div>
+        <div><label class="form-label" asp-for="Location"></label><input asp-for="Location" class="form-control" placeholder="e.g. Cairo - Nasr City" /></div>
+        <div><label class="form-label" asp-for="Bio"></label><textarea asp-for="Bio" rows="3" class="form-control"></textarea></div>
+        <div><label class="form-label" asp-for="PhoneNumber"></label><input asp-for="PhoneNumber" class="form-control" /></div>
+        <button class="btn btn-teal btn-lg" type="submit">Create doctor account</button>
+    </form>
+    <p class="small text-center mt-3 mb-0">Already have an account? <a asp-action="Login" class="fw-semibold">Sign in</a></p>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

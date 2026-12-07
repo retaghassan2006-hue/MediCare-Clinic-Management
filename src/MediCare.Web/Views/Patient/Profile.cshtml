@@ -1,0 +1,45 @@
+@model MediCare.Web.ViewModels.PatientProfileViewModel
+@{
+    ViewData["Title"] = "My Profile";
+    Layout = "_WorkspaceLayout";
+}
+<form asp-action="Profile" method="post">
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card card-mc p-4">
+                <h2 class="h5">Personal information</h2>
+                <div class="d-grid gap-3 mt-3">
+                    <div><label class="form-label" asp-for="FullName"></label><input asp-for="FullName" class="form-control" /></div>
+                    <div><label class="form-label" asp-for="Email"></label><input asp-for="Email" class="form-control" readonly /></div>
+                    <div><label class="form-label" asp-for="PhoneNumber"></label><input asp-for="PhoneNumber" class="form-control" /></div>
+                    <div><label class="form-label" asp-for="DateOfBirth"></label><input asp-for="DateOfBirth" type="date" class="form-control" /></div>
+                    <div><label class="form-label" asp-for="EmergencyContact"></label><input asp-for="EmergencyContact" class="form-control" /></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card card-mc p-4">
+                <h2 class="h5">Medical history</h2>
+                <div class="d-grid gap-3 mt-3">
+                    <div><label class="form-label" asp-for="BloodGroup"></label><input asp-for="BloodGroup" class="form-control" placeholder="e.g. O+" /></div>
+                    <div><label class="form-label" asp-for="Allergies"></label><textarea asp-for="Allergies" rows="2" class="form-control" placeholder="List any allergies..."></textarea></div>
+                    <div><label class="form-label" asp-for="MedicalHistory"></label><textarea asp-for="MedicalHistory" rows="3" class="form-control" placeholder="Previous problems, chronic conditions, medicines..."></textarea></div>
+                </div>
+            </div>
+            <div class="card card-mc p-4 mt-4">
+                <h2 class="h5">Reminder preferences</h2>
+                <p class="small text-muted-mc">We remind you about 24 hours before every appointment.</p>
+                <div class="form-check form-switch mb-2">
+                    <input asp-for="NotifyByEmail" class="form-check-input" role="switch" />
+                    <label class="form-check-label" asp-for="NotifyByEmail">Email reminders</label>
+                </div>
+                <div class="form-check form-switch">
+                    <input asp-for="NotifyBySms" class="form-check-input" role="switch" />
+                    <label class="form-check-label" asp-for="NotifyBySms">SMS reminders</label>
+                </div>
+                <p class="small text-muted-mc mt-2 mb-0">SMS/e-mail are sent through the Twilio/SendGrid stubs (logged, not really sent) until real keys are configured.</p>
+            </div>
+        </div>
+    </div>
+    <button class="btn btn-teal btn-lg mt-4" type="submit">Save changes</button>
+</form>

@@ -1,0 +1,105 @@
+@model List<MediCare.Data.Models.Appointment>
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+    Layout = "_WorkspaceLayout";
+    var doctor = ViewBag.Doctor as MediCare.Data.Models.Doctor;
+    var today = ViewBag.Today as List<MediCare.Data.Models.Appointment> ?? new();
+    var pending = ViewBag.Pending as List<MediCare.Data.Models.Appointment> ?? new();
+    var upcoming = ViewBag.Upcoming as List<MediCare.Data.Models.Appointment> ?? new();
+    var name = doctor?.ApplicationUser?.FullName ?? "Doctor";
+}
+@if (doctor != null && !doctor.IsApproved)
+{
+    <div class="alert alert-warning">Your account is <strong>pending admin approval</strong>. Patients cannot book with you yet — an admin will review your registration soon.</div>
+}
+<p class="text-muted-mc">Welcome back, @name — here's your day at a glance.</p>
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="card card-mc p-4"><p class="eyebrow mb-1">Today</p><h2 class="h3 mb-0">@today.Count appointment(s)</h2></div></div>
+    <div class="col-md-3"><div class="card card-mc p-4"><p class="eyebrow mb-1">Pending requests</p><h2 class="h3 mb-0">@pending.Count</h2></div></div>
+    <div class="col-md-3"><div class="card card-mc p-4"><p class="eyebrow mb-1">Upcoming</p><h2 class="h3 mb-0">@upcoming.Count</h2></div></div>
+    <div class="col-md-3"><div class="card card-mc p-4"><p class="eyebrow mb-1">Consultation fee</p><h2 class="h3 mb-0">@(doctor?.ConsultationFee.ToString("0") ?? "—") EGP</h2></div></div>
+</div>
+
+@if (pending.Any())
+{
+    <div class="card card-mc p-4 mb-4">
+        <h2 class="h5">Appointment requests — confirm or reject</h2>
+        @foreach (var a in pending)
+        {
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center border-top py-3">
+                <div>
+                    <strong>@a.Patient?.ApplicationUser?.FullName</strong><br />
+                    <span class="small text-muted-mc">@a.AppointmentDateTime.ToString("dddd, dd MMM yyyy HH:mm") &middot; @a.Reason</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <form asp-action="SetStatus" method="post" class="d-inline">
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <input type="hidden" name="status" value="Confirmed" />
+                        <button class="btn btn-teal btn-sm" type="submit">Confirm</button>
+                    </form>
+                    <form asp-action="SetStatus" method="post" class="d-inline" onsubmit="return confirm('Reject this request?')">
+                        <input type="hidden" name="id" value="@a.Id" />
+                        <input type="hidden" name="status" value="Rejected" />
+                        <button class="btn btn-outline-danger btn-sm" type="submit">Reject</button>
+                    </form>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Calendar — daily &amp; weekly view</h2>
+            <div id="doctorCalendar"></div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Today's appointments</h2>
+            @if (!today.Any()) { <p class="text-muted-mc mb-0">Nothing scheduled for today.</p> }
+            @foreach (var a in today)
+            {
+                <div class="border-top py-3">
+                    <div class="d-flex justify-content-between"><strong>@a.Patient?.ApplicationUser?.FullName</strong><span class="pill @(a.Status == MediCare.Data.Models.AppointmentStatus.Confirmed ? "pill-confirmed" : a.Status == MediCare.Data.Models.AppointmentStatus.Completed ? "pill-completed" : a.Status == MediCare.Data.Models.AppointmentStatus.Pending ? "pill-pending" : "pill-cancelled")">@a.Status</span></div>
+                    <span class="small text-muted-mc">@a.AppointmentDateTime.ToString("HH:mm") &middot; @a.Reason</span>
+                    <div class="mt-2 d-flex gap-2">
+                        <a class="btn btn-sm btn-outline-teal" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">Details</a>
+                        @if (a.Status == MediCare.Data.Models.AppointmentStatus.Confirmed)
+                        {
+                            <a class="btn btn-sm btn-teal" asp-controller="MedicalRecords" asp-action="Create" asp-route-patientId="@a.PatientId" asp-route-appointmentId="@a.Id">Add record</a>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="card card-mc p-4 mt-4">
+            <h2 class="h5">Quick actions</h2>
+            <div class="d-grid gap-2">
+                <a class="btn btn-outline-teal" asp-action="Schedule">Manage working hours</a>
+                <a class="btn btn-outline-teal" asp-action="Vacations">Manage vacations</a>
+                <a class="btn btn-outline-teal" asp-action="MyPatients">View my patients</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        var calendar = new FullCalendar.Calendar(document.getElementById("doctorCalendar"), {
+            initialView: "timeGridWeek",
+            headerToolbar: { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay,listWeek" },
+            height: 520,
+            slotMinTime: "08:00:00",
+            slotMaxTime: "20:00:00",
+            events: "/Doctor/Events",
+            eventClick: function (info) {
+                window.location.href = "/Appointments/Details/" + info.event.id;
+            }
+        });
+        calendar.render();
+    });
+</script>
+}

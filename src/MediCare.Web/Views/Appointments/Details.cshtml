@@ -1,0 +1,42 @@
+@model MediCare.Data.Models.Appointment
+@{
+    ViewData["Title"] = "Appointment details";
+    Layout = "_WorkspaceLayout";
+    string Pill(MediCare.Data.Models.AppointmentStatus s) => s switch
+    {
+        MediCare.Data.Models.AppointmentStatus.Confirmed => "pill-confirmed",
+        MediCare.Data.Models.AppointmentStatus.Completed => "pill-completed",
+        MediCare.Data.Models.AppointmentStatus.Pending => "pill-pending",
+        MediCare.Data.Models.AppointmentStatus.Cancelled => "pill-cancelled",
+        MediCare.Data.Models.AppointmentStatus.Rejected => "pill-rejected",
+        _ => "pill-grey"
+    };
+}
+<div class="card card-mc p-4" style="max-width:720px">
+    <p class="eyebrow mb-1">Appointment #@Model.Id</p>
+    <h2 class="h4">@(Model.Doctor?.ApplicationUser?.FullName) — @Model.Doctor?.Specialization?.Name</h2>
+    <p><span class="pill @Pill(Model.Status)">@Model.Status</span></p>
+    <dl class="row">
+        <dt class="col-sm-4">Patient</dt><dd class="col-sm-8">@Model.Patient?.ApplicationUser?.FullName</dd>
+        <dt class="col-sm-4">Date &amp; time</dt><dd class="col-sm-8">@Model.AppointmentDateTime.ToString("dddd, dd MMMM yyyy HH:mm")</dd>
+        <dt class="col-sm-4">Duration</dt><dd class="col-sm-8">@Model.DurationMinutes minutes</dd>
+        <dt class="col-sm-4">Fee</dt><dd class="col-sm-8">@Model.Doctor?.ConsultationFee.ToString("0") EGP</dd>
+        <dt class="col-sm-4">Reason</dt><dd class="col-sm-8">@(Model.Reason ?? "—")</dd>
+        <dt class="col-sm-4">Notes</dt><dd class="col-sm-8">@(Model.Notes ?? "—")</dd>
+        <dt class="col-sm-4">Booked on</dt><dd class="col-sm-8">@Model.CreatedAt.ToString("dd MMM yyyy HH:mm")</dd>
+    </dl>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-teal" asp-action="Index">Back to list</a>
+        @if (Model.AppointmentDateTime > DateTime.Now && Model.Status != MediCare.Data.Models.AppointmentStatus.Cancelled && Model.Status != MediCare.Data.Models.AppointmentStatus.Completed)
+        {
+            <a class="btn btn-outline-secondary" asp-action="Reschedule" asp-route-id="@Model.Id">Reschedule</a>
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline" onsubmit="return confirm('Cancel this appointment?')">
+                <button class="btn btn-outline-danger" type="submit">Cancel</button>
+            </form>
+        }
+        @if (User.IsInRole("Doctor") && Model.Status == MediCare.Data.Models.AppointmentStatus.Confirmed)
+        {
+            <a class="btn btn-teal" asp-controller="MedicalRecords" asp-action="Create" asp-route-patientId="@Model.PatientId" asp-route-appointmentId="@Model.Id">Add medical record</a>
+        }
+    </div>
+</div>

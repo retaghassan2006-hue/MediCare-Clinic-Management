@@ -1,0 +1,35 @@
+@model List<MediCare.Data.Models.Vacation>
+@{
+    ViewData["Title"] = "Vacations";
+    Layout = "_WorkspaceLayout";
+}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Add vacation days</h2>
+            <p class="text-muted-mc small">No slots are offered on vacation days, so patients can never book you while you're away.</p>
+            <form asp-action="AddVacation" method="post" class="d-grid gap-3">
+                <div><label class="form-label" for="StartDate">Start date</label><input id="StartDate" name="StartDate" type="date" class="form-control" required value="@DateTime.Today.AddDays(1).ToString("yyyy-MM-dd")" /></div>
+                <div><label class="form-label" for="EndDate">End date</label><input id="EndDate" name="EndDate" type="date" class="form-control" required value="@DateTime.Today.AddDays(2).ToString("yyyy-MM-dd")" /></div>
+                <div><label class="form-label" for="Reason">Reason</label><input id="Reason" name="Reason" class="form-control" placeholder="e.g. Annual leave" /></div>
+                <button class="btn btn-teal" type="submit">Add vacation</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Your vacations</h2>
+            @if (!Model.Any()) { <p class="text-muted-mc mb-0">No vacations planned.</p> }
+            @foreach (var v in Model)
+            {
+                <div class="d-flex justify-content-between align-items-center border-top py-3">
+                    <div><strong>@v.StartDate.ToString("dd MMM yyyy") &ndash; @v.EndDate.ToString("dd MMM yyyy")</strong><br /><span class="small text-muted-mc">@v.Reason</span></div>
+                    <form asp-action="DeleteVacation" method="post" class="d-inline" onsubmit="return confirm('Remove this vacation?')">
+                        <input type="hidden" name="id" value="@v.Id" />
+                        <button class="btn btn-sm btn-outline-danger" type="submit">Remove</button>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

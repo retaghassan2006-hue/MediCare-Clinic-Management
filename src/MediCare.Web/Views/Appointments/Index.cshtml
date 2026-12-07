@@ -1,0 +1,84 @@
+@model List<MediCare.Data.Models.Appointment>
+@{
+    ViewData["Title"] = "My Appointments";
+    Layout = "_WorkspaceLayout";
+    var tab = (Context.Request.Query["tab"].ToString() ?? "upcoming").ToLowerInvariant();
+    if (tab != "past" && tab != "cancelled") tab = "upcoming";
+    IEnumerable<MediCare.Data.Models.Appointment> filtered = tab switch
+    {
+        "past" => Model.Where(a => a.AppointmentDateTime < DateTime.Now || a.Status == MediCare.Data.Models.AppointmentStatus.Completed),
+        "cancelled" => Model.Where(a => a.Status == MediCare.Data.Models.AppointmentStatus.Cancelled || a.Status == MediCare.Data.Models.AppointmentStatus.Rejected),
+        _ => Model.Where(a => a.AppointmentDateTime >= DateTime.Now && a.Status != MediCare.Data.Models.AppointmentStatus.Cancelled && a.Status != MediCare.Data.Models.AppointmentStatus.Rejected)
+    };
+    string Pill(MediCare.Data.Models.AppointmentStatus s) => s switch
+    {
+        MediCare.Data.Models.AppointmentStatus.Confirmed => "pill-confirmed",
+        MediCare.Data.Models.AppointmentStatus.Completed => "pill-completed",
+        MediCare.Data.Models.AppointmentStatus.Pending => "pill-pending",
+        MediCare.Data.Models.AppointmentStatus.Cancelled => "pill-cancelled",
+        MediCare.Data.Models.AppointmentStatus.Rejected => "pill-rejected",
+        _ => "pill-grey"
+    };
+}
+<div class="card card-mc p-4">
+    <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+        <ul class="nav mc-tabs">
+            <li class="nav-item"><a class="nav-link @(tab == "upcoming" ? "active" : "")" asp-action="Index" asp-route-tab="upcoming">Upcoming (@Model.Count(a => a.AppointmentDateTime >= DateTime.Now && a.Status != MediCare.Data.Models.AppointmentStatus.Cancelled && a.Status != MediCare.Data.Models.AppointmentStatus.Rejected))</a></li>
+            <li class="nav-item"><a class="nav-link @(tab == "past" ? "active" : "")" asp-action="Index" asp-route-tab="past">Past</a></li>
+            <li class="nav-item"><a class="nav-link @(tab == "cancelled" ? "active" : "")" asp-action="Index" asp-route-tab="cancelled">Cancelled</a></li>
+        </ul>
+        <div class="d-flex gap-2">
+            <input id="apptSearch" class="form-control" style="max-width:240px" placeholder="Search doctor or reason..." oninput="filterRows()" aria-label="Search appointments" />
+            @if (User.IsInRole("Patient")) { <a class="btn btn-teal" asp-controller="Doctors" asp-action="Index">Book new</a> }
+        </div>
+    </div>
+    @if (!filtered.Any())
+    {
+        <div class="text-center py-5">
+            <h2 class="h5">No @tab appointments</h2>
+            <p class="text-muted-mc">Nothing here yet.</p>
+            @if (User.IsInRole("Patient")) { <a class="btn btn-teal" asp-controller="Doctors" asp-action="Index">Book an appointment</a> }
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-mc align-middle">
+                <thead><tr><th>Appointment</th><th>Date &amp; time</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+                <tbody>
+                    @foreach (var a in filtered.OrderBy(a => a.AppointmentDateTime))
+                    {
+                        <tr class="appt-row">
+                            <td>
+                                <strong>@(User.IsInRole("Doctor") ? (a.Patient?.ApplicationUser?.FullName ?? "Patient") : (a.Doctor?.ApplicationUser?.FullName ?? "Doctor"))</strong><br />
+                                <span class="small text-muted-mc">@(User.IsInRole("Doctor") ? "Patient" : (a.Doctor?.Specialization?.Name ?? "")) &middot; @a.Reason</span>
+                            </td>
+                            <td>@a.AppointmentDateTime.ToString("dddd, dd MMM yyyy")<br /><span class="small text-muted-mc">@a.AppointmentDateTime.ToString("HH:mm") (@a.DurationMinutes min)</span></td>
+                            <td><span class="pill @Pill(a.Status)">@a.Status</span></td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-teal" asp-action="Details" asp-route-id="@a.Id">Details</a>
+                                @if (a.AppointmentDateTime > DateTime.Now && a.Status != MediCare.Data.Models.AppointmentStatus.Cancelled && a.Status != MediCare.Data.Models.AppointmentStatus.Completed)
+                                {
+                                    <a class="btn btn-sm btn-outline-secondary" asp-action="Reschedule" asp-route-id="@a.Id">Reschedule</a>
+                                    <form asp-action="Cancel" asp-route-id="@a.Id" method="post" class="d-inline" onsubmit="return confirm('Cancel this appointment?')">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Cancel</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+@section Scripts {
+<script>
+    function filterRows() {
+        var q = document.getElementById("apptSearch").value.toLowerCase();
+        document.querySelectorAll(".appt-row").forEach(function (row) {
+            row.style.display = row.textContent.toLowerCase().includes(q) ? "" : "none";
+        });
+    }
+</script>
+}

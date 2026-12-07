@@ -1,0 +1,31 @@
+@model MediCare.Web.ViewModels.RegisterPatientViewModel
+@{
+    ViewData["Title"] = "Register as a patient";
+    Layout = "_AuthLayout";
+}
+<div class="card card-mc p-4 p-md-5">
+    <p class="eyebrow mb-1">Join MediCare</p>
+    <h1 class="h3 mb-1">Create your patient account</h1>
+    <p class="text-muted-mc small">Book appointments and keep your medical history in one place.</p>
+    <form asp-action="RegisterPatient" method="post" class="d-grid gap-3 mt-3">
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+        <div><label class="form-label" asp-for="FullName"></label><input asp-for="FullName" class="form-control" /><span asp-validation-for="FullName" class="text-danger small"></span></div>
+        <div><label class="form-label" asp-for="Email"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+        <div class="row g-2">
+            <div class="col-6"><label class="form-label" asp-for="Password"></label><input asp-for="Password" class="form-control" /><span asp-validation-for="Password" class="text-danger small"></span></div>
+            <div class="col-6"><label class="form-label" asp-for="ConfirmPassword"></label><input asp-for="ConfirmPassword" class="form-control" /><span asp-validation-for="ConfirmPassword" class="text-danger small"></span></div>
+        </div>
+        <div class="row g-2">
+            <div class="col-6"><label class="form-label" asp-for="PhoneNumber"></label><input asp-for="PhoneNumber" class="form-control" /></div>
+            <div class="col-6"><label class="form-label" asp-for="DateOfBirth"></label><input asp-for="DateOfBirth" type="date" class="form-control" /></div>
+        </div>
+        <div class="row g-2">
+            <div class="col-6"><label class="form-label" asp-for="BloodGroup"></label><input asp-for="BloodGroup" class="form-control" placeholder="e.g. O+" /></div>
+            <div class="col-6"><label class="form-label" asp-for="EmergencyContact"></label><input asp-for="EmergencyContact" class="form-control" /></div>
+        </div>
+        <div><label class="form-label" asp-for="Allergies"></label><input asp-for="Allergies" class="form-control" placeholder="Any allergies? (optional)" /></div>
+        <button class="btn btn-teal btn-lg" type="submit">Create account</button>
+    </form>
+    <p class="small text-center mt-3 mb-0">Already have an account? <a asp-action="Login" class="fw-semibold">Sign in</a></p>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

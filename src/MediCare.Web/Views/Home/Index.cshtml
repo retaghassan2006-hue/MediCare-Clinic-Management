@@ -1,0 +1,91 @@
+@{
+    ViewData["Title"] = "Home";
+    var specs = ViewBag.Specializations as List<MediCare.Data.Models.Specialization> ?? new();
+    var doctors = ViewBag.FeaturedDoctors as List<MediCare.Data.Models.Doctor> ?? new();
+    var icons = new[] { "&#10084;", "&#10022;", "&#9786;", "&#129658;", "&#129504;", "&#128137;" };
+}
+<section class="hero-mc py-5">
+    <div class="container container-mc py-4">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <p class="eyebrow mb-2">MediCare Clinic &middot; Cairo</p>
+                <h1 class="hero-h1">Healthcare that puts <span class="serif-accent">you</span> first.</h1>
+                <p class="lead text-muted-mc mt-3">Find the right doctor by specialization, book a real time slot in minutes, and keep every visit, record and prescription in one secure place.</p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a class="btn btn-teal btn-lg" asp-controller="Doctors" asp-action="Index">Book an appointment</a>
+                    <a class="btn btn-white-mc btn-lg border" asp-controller="Doctors" asp-action="Index">Meet our team</a>
+                </div>
+                <div class="row mt-5 g-3">
+                    <div class="col-6 col-md-3 trust-item"><b>4.9 &#9733;</b><br /><span>Patient rating</span></div>
+                    <div class="col-6 col-md-3 trust-item"><b>@(ViewBag.TotalDoctors ?? 6)+</b><br /><span>Specialist doctors</span></div>
+                    <div class="col-6 col-md-3 trust-item"><b>22 yrs</b><br /><span>Of trusted care</span></div>
+                    <div class="col-6 col-md-3 trust-item"><b>96%</b><br /><span>Happy patients</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card card-mc p-4">
+                    <p class="eyebrow mb-2">Find a doctor</p>
+                    <h3 class="h5 mb-3">What do you need care for?</h3>
+                    <form asp-controller="Doctors" asp-action="Index" method="get" class="d-grid gap-2">
+                        <input type="text" name="search" class="form-control" placeholder="Search by doctor name or specialty..." aria-label="Search doctors" />
+                        <select name="specializationId" class="form-select" aria-label="Specialization">
+                            <option value="">All specializations</option>
+                            @foreach (var s in specs) { <option value="@s.Id">@s.Name</option> }
+                        </select>
+                        <button class="btn btn-teal" type="submit">Search doctors</button>
+                    </form>
+                    <p class="small text-muted-mc mt-3 mb-0">@(ViewBag.TotalPatients ?? 0) patients already trust MediCare with their care.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container container-mc">
+        <p class="eyebrow mb-1">Our services</p>
+        <h2 class="mb-1">Care for every stage of life</h2>
+        <p class="text-muted-mc mb-4">Six specializations, one calm booking experience.</p>
+        <div class="row g-3">
+            @for (var i = 0; i < specs.Count; i++)
+            {
+                var s = specs[i];
+                <div class="col-md-4">
+                    <div class="card card-mc h-100 p-4">
+                        <span class="service-icon mb-3">@Html.Raw(icons[i % icons.Length])</span>
+                        <h3 class="h5">@s.Name</h3>
+                        <p class="text-muted-mc small mb-3">@(s.Description ?? "Specialist consultations, follow-ups and ongoing care.")</p>
+                        <a asp-controller="Doctors" asp-action="Index" asp-route-specializationId="@s.Id" class="fw-semibold">Learn more &rarr;</a>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<section class="py-5" style="background: var(--mc-card); border-top: 1px solid var(--mc-border); border-bottom: 1px solid var(--mc-border);">
+    <div class="container container-mc">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <p class="eyebrow mb-1">Meet our doctors</p>
+                <h2 class="mb-0">Specialists you can trust</h2>
+            </div>
+            <a class="btn btn-outline-teal d-none d-md-inline-block" asp-controller="Doctors" asp-action="Index">View all doctors</a>
+        </div>
+        <div class="row g-3">
+            @foreach (var d in doctors.Take(3)) { <div class="col-md-4"><partial name="_DoctorCard" model="d" /></div> }
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container container-mc">
+        <div class="info-bar p-4 p-md-5">
+            <div class="row g-4 text-center text-md-start">
+                <div class="col-md-4"><p class="eyebrow mb-1" style="color:#9FD8DB">Visit us</p><strong>123 Health Street, Nasr City, Cairo</strong></div>
+                <div class="col-md-4"><p class="eyebrow mb-1" style="color:#9FD8DB">Opening hours</p><strong>Saturday &ndash; Thursday, 9:00 AM &ndash; 9:00 PM</strong></div>
+                <div class="col-md-4"><p class="eyebrow mb-1" style="color:#9FD8DB">Call us</p><strong>+20 2 1234 5678</strong></div>
+            </div>
+        </div>
+    </div>
+</section>

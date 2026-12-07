@@ -1,0 +1,168 @@
+@model MediCare.Web.ViewModels.BookAppointmentViewModel
+@{
+    ViewData["Title"] = "Book an appointment";
+    Layout = "_WorkspaceLayout";
+    var fee = (int)Model.Doctor.ConsultationFee;
+    var followFee = (int)Math.Round(fee * 0.7);
+    var name = Model.Doctor.ApplicationUser?.FullName ?? "Doctor";
+    var initials = string.Join("", name.Replace("Dr.", "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpperInvariant();
+}
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card card-mc p-4">
+            <div class="d-flex align-items-center gap-3 mb-4">
+                <span class="avatar-circle">@initials</span>
+                <div>
+                    <p class="eyebrow mb-0">@Model.Doctor.Specialization?.Name</p>
+                    <h2 class="h4 mb-0">@name</h2>
+                    <p class="small text-muted-mc mb-0">@Model.Doctor.Location &middot; @fee EGP per visit</p>
+                </div>
+            </div>
+
+            <form asp-action="Book" method="post" id="bookForm">
+                <input type="hidden" asp-for="Doctor.Id" />
+                <input type="hidden" asp-for="Date" id="Date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+                <input type="hidden" asp-for="SelectedSlot" id="SelectedSlot" />
+                <input type="hidden" asp-for="ServiceType" id="ServiceType" value="First Consultation" />
+                <div asp-validation-summary="ModelOnly" class="text-danger small mb-3"></div>
+
+                <!-- Step 1: choose care -->
+                <div id="step1">
+                    <h3 class="h5"><span class="badge rounded-pill" style="background:var(--mc-teal)">1</span> Select your care</h3>
+                    <p class="small text-muted-mc">Choose the type of visit you need.</p>
+                    <div class="row g-3" id="serviceCards">
+                        <div class="col-md-4"><div class="step-card selected p-3" data-service="First Consultation" data-fee="@fee" role="button" tabindex="0"><strong>First Consultation</strong><p class="small text-muted-mc mb-1">Full examination &amp; diagnosis</p><span class="small">30 min &middot; <strong>@fee EGP</strong></span></div></div>
+                        <div class="col-md-4"><div class="step-card p-3" data-service="Follow-up Visit" data-fee="@followFee" role="button" tabindex="0"><strong>Follow-up Visit</strong><p class="small text-muted-mc mb-1">Check progress &amp; adjust treatment</p><span class="small">20 min &middot; <strong>@followFee EGP</strong></span></div></div>
+                        <div class="col-md-4"><div class="step-card p-3" data-service="Second Opinion" data-fee="@fee" role="button" tabindex="0"><strong>Second Opinion</strong><p class="small text-muted-mc mb-1">Review of an existing diagnosis</p><span class="small">30 min &middot; <strong>@fee EGP</strong></span></div></div>
+                    </div>
+                    <button type="button" class="btn btn-teal mt-3" onclick="goStep(2)">Continue to date &amp; time</button>
+                </div>
+
+                <!-- Step 2: calendar + slots -->
+                <div id="step2" style="display:none">
+                    <h3 class="h5"><span class="badge rounded-pill" style="background:var(--mc-teal)">2</span> Choose date &amp; time</h3>
+                    <p class="small text-muted-mc">Pick a day on the calendar, then choose a free 30-minute slot. Selected day: <strong id="selectedDayLabel">@Model.Date.ToString("dddd, dd MMM yyyy")</strong></p>
+                    <div id="bookCalendar" class="mb-3"></div>
+                    <h4 class="h6">Available time slots</h4>
+                    <div id="slotGrid" class="row g-2"><p class="text-muted-mc small">Loading slots...</p></div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="button" class="btn btn-outline-teal" onclick="goStep(1)">Back</button>
+                        <button type="button" class="btn btn-teal" onclick="goStep(3)">Continue to notes</button>
+                    </div>
+                </div>
+
+                <!-- Step 3: notes -->
+                <div id="step3" style="display:none">
+                    <h3 class="h5"><span class="badge rounded-pill" style="background:var(--mc-teal)">3</span> Notes for the doctor</h3>
+                    <p class="small text-muted-mc">Anything the doctor should know before your visit? (optional)</p>
+                    <textarea asp-for="Reason" rows="4" class="form-control" placeholder="e.g. Recurring headaches for two weeks, mostly in the morning..."></textarea>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="button" class="btn btn-outline-teal" onclick="goStep(2)">Back</button>
+                        <button type="submit" class="btn btn-teal btn-lg">Confirm appointment</button>
+                    </div>
+                    <p class="small text-muted-mc mt-2 mb-0">No payment is taken online. Your booking is created as <strong>Pending</strong> and the doctor confirms it shortly.</p>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card card-mc p-4 summary-card">
+            <p class="eyebrow mb-1">Appointment summary</p>
+            <div class="d-flex gap-3 mb-3">
+                <span class="avatar-circle avatar-sm">@initials</span>
+                <div><strong>@name</strong><br /><span class="small text-muted-mc">@Model.Doctor.Specialization?.Name</span></div>
+            </div>
+            <ul class="list-group list-group-flush mb-3">
+                <li class="list-group-item d-flex justify-content-between px-0"><span>Service</span><strong id="sumService">First Consultation</strong></li>
+                <li class="list-group-item d-flex justify-content-between px-0"><span>Date</span><strong id="sumDate">@Model.Date.ToString("dd MMM yyyy")</strong></li>
+                <li class="list-group-item d-flex justify-content-between px-0"><span>Time</span><strong id="sumTime">Not chosen yet</strong></li>
+                <li class="list-group-item d-flex justify-content-between px-0"><span>Duration</span><strong>30 min</strong></li>
+                <li class="list-group-item d-flex justify-content-between px-0"><span>Fee</span><strong id="sumFee">@fee EGP</strong></li>
+            </ul>
+            <div class="d-flex justify-content-between border-top pt-3"><strong>Total</strong><strong id="sumTotal" style="color:var(--mc-teal)">@fee EGP</strong></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    var doctorId = @Model.Doctor.Id;
+    var selectedDate = "@Model.Date.ToString("yyyy-MM-dd")";
+    var selectedSlot = null;
+
+    function goStep(n) {
+        [1, 2, 3].forEach(function (i) { document.getElementById("step" + i).style.display = i === n ? "" : "none"; });
+        if (n === 2) loadSlots(selectedDate);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Step 1: service cards
+    document.querySelectorAll("#serviceCards .step-card").forEach(function (card) {
+        function pick() {
+            document.querySelectorAll("#serviceCards .step-card").forEach(function (c) { c.classList.remove("selected"); });
+            card.classList.add("selected");
+            document.getElementById("ServiceType").value = card.dataset.service;
+            document.getElementById("sumService").textContent = card.dataset.service;
+            document.getElementById("sumFee").textContent = card.dataset.fee + " EGP";
+            document.getElementById("sumTotal").textContent = card.dataset.fee + " EGP";
+        }
+        card.addEventListener("click", pick);
+        card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+
+    // Step 2: calendar + slots
+    function loadSlots(dateStr) {
+        var grid = document.getElementById("slotGrid");
+        grid.innerHTML = '<p class="text-muted-mc small">Loading slots...</p>';
+        fetch("/Doctors/Slots?id=" + doctorId + "&date=" + encodeURIComponent(dateStr))
+            .then(function (r) { return r.json(); })
+            .then(function (slots) {
+                if (!slots.length) { grid.innerHTML = '<p class="text-muted-mc small">No free slots on this day — the doctor is off or fully booked. Please pick another day.</p>'; return; }
+                grid.innerHTML = "";
+                slots.forEach(function (s) {
+                    var col = document.createElement("div");
+                    col.className = "col-4 col-md-3";
+                    var btn = document.createElement("button");
+                    btn.type = "button"; btn.className = "slot-btn"; btn.textContent = s.time;
+                    btn.addEventListener("click", function () {
+                        document.querySelectorAll(".slot-btn").forEach(function (b) { b.classList.remove("selected"); });
+                        btn.classList.add("selected");
+                        selectedSlot = s.value;
+                        document.getElementById("SelectedSlot").value = s.value;
+                        document.getElementById("sumTime").textContent = s.time;
+                    });
+                    col.appendChild(btn); grid.appendChild(col);
+                });
+            });
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        var calEl = document.getElementById("bookCalendar");
+        var calendar = new FullCalendar.Calendar(calEl, {
+            initialView: "dayGridMonth",
+            height: 420,
+            validRange: { start: new Date().toISOString().slice(0, 10) },
+            initialDate: selectedDate,
+            dateClick: function (info) {
+                selectedDate = info.dateStr;
+                document.getElementById("Date").value = selectedDate;
+                document.getElementById("selectedDayLabel").textContent = info.date.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+                document.getElementById("sumDate").textContent = info.date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+                document.getElementById("sumTime").textContent = "Not chosen yet";
+                document.getElementById("SelectedSlot").value = "";
+                loadSlots(selectedDate);
+            }
+        });
+        calendar.render();
+        loadSlots(selectedDate);
+    });
+
+    document.getElementById("bookForm").addEventListener("submit", function (e) {
+        if (!document.getElementById("SelectedSlot").value) {
+            e.preventDefault();
+            alert("Please choose a time slot first (Step 2).");
+            goStep(2);
+        }
+    });
+</script>
+}

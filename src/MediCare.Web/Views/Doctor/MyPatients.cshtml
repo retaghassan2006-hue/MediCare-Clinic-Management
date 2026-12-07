@@ -1,0 +1,29 @@
+@model List<MediCare.Data.Models.Patient>
+@{
+    ViewData["Title"] = "My Patients";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4">
+    <h2 class="h5 mb-3">Patients you have seen</h2>
+    @if (!Model.Any()) { <p class="text-muted-mc mb-0">No patients yet — they will appear here after their first booking with you.</p> }
+    <div class="table-responsive">
+        <table class="table table-mc">
+            <thead><tr><th>Patient</th><th>Blood group</th><th>Allergies</th><th>Emergency contact</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td><strong>@p.ApplicationUser?.FullName</strong><br /><span class="small text-muted-mc">@p.ApplicationUser?.Email</span></td>
+                        <td>@(p.BloodGroup ?? "—")</td>
+                        <td>@(p.Allergies ?? "—")</td>
+                        <td>@(p.EmergencyContact ?? "—")</td>
+                        <td class="text-end">
+                            <a class="btn btn-sm btn-outline-teal" asp-controller="MedicalRecords" asp-action="Create" asp-route-patientId="@p.Id">New record</a>
+                            <a class="btn btn-sm btn-teal" asp-controller="MedicalRecords" asp-action="Index">Records</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

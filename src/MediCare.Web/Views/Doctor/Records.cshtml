@@ -1,0 +1,25 @@
+@model List<MediCare.Data.Models.MedicalRecord>
+@{
+    ViewData["Title"] = "Medical Records";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4">
+    <h2 class="h5 mb-3">Records you created</h2>
+    @if (!Model.Any()) { <p class="text-muted-mc mb-0">No records yet. Create one from a confirmed appointment on your dashboard.</p> }
+    <div class="table-responsive">
+        <table class="table table-mc">
+            <thead><tr><th>Date</th><th>Patient</th><th>Diagnosis</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td>@r.CreatedAt.ToString("dd MMM yyyy")</td>
+                        <td><strong>@r.Patient?.ApplicationUser?.FullName</strong></td>
+                        <td>@r.Diagnosis</td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-teal" asp-controller="MedicalRecords" asp-action="Details" asp-route-id="@r.Id">View</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

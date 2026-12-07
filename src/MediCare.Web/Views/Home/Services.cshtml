@@ -1,0 +1,32 @@
+@{
+    ViewData["Title"] = "Services";
+    var specs = ViewBag.Specializations as List<MediCare.Data.Models.Specialization> ?? new();
+    var doctors = ViewBag.FeaturedDoctors as List<MediCare.Data.Models.Doctor> ?? new();
+}
+<div class="container container-mc py-5">
+    <p class="eyebrow mb-1">Services</p>
+    <h1 class="page-h1">Everything your health needs, in one clinic</h1>
+    <p class="text-muted-mc">Consultations, follow-ups and second opinions across six specializations — with digital prescriptions and your full history kept in one place.</p>
+    <div class="row g-3 mt-3">
+        @foreach (var s in specs)
+        {
+            <div class="col-md-4">
+                <div class="card card-mc h-100 p-4">
+                    <span class="service-icon mb-3">&#10084;</span>
+                    <h3 class="h5">@s.Name</h3>
+                    <p class="text-muted-mc small">@(s.Description ?? "Specialist consultations and follow-up care.")</p>
+                    <p class="fw-semibold mb-3">@doctors.Count(d => d.SpecializationId == s.Id) doctor(s) available</p>
+                    <a class="btn btn-outline-teal" asp-controller="Doctors" asp-action="Index" asp-route-specializationId="@s.Id">Find a @s.Name doctor</a>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="card card-mc p-4 mt-4">
+        <h2 class="h4">How it works</h2>
+        <div class="row g-3 mt-1">
+            <div class="col-md-4"><strong>1. Find your doctor</strong><p class="text-muted-mc small mb-0">Search by specialization, location or availability.</p></div>
+            <div class="col-md-4"><strong>2. Pick a real slot</strong><p class="text-muted-mc small mb-0">See live availability — no double bookings, ever.</p></div>
+            <div class="col-md-4"><strong>3. Visit &amp; follow up</strong><p class="text-muted-mc small mb-0">Records and prescriptions stay in your profile.</p></div>
+        </div>
+    </div>
+</div>

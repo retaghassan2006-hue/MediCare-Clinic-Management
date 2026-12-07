@@ -1,0 +1,25 @@
+@model MediCare.Data.Models.Doctor
+@{
+    var name = Model.ApplicationUser?.FullName ?? "Doctor";
+    var initials = string.Join("", name.Replace("Dr.", "").Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpperInvariant();
+    var years = Math.Max(1, DateTime.Now.Year - Model.CreatedAt.Year + 3);
+}
+<div class="card card-mc h-100 p-3">
+    <div class="d-flex gap-3">
+        <span class="avatar-circle">@initials</span>
+        <div class="min-w-0">
+            <h5 class="mb-1 text-truncate">@name</h5>
+            <p class="eyebrow mb-1">@Model.Specialization?.Name</p>
+            <p class="small text-muted-mc mb-0">@years yrs experience &middot; &#9733; 4.9</p>
+        </div>
+    </div>
+    <p class="small text-muted-mc mt-3 mb-1">&#128205; @Model.Location</p>
+    <p class="small mb-3">Next available: <strong>Mon&ndash;Fri, 9:00 AM &ndash; 5:00 PM</strong></p>
+    <div class="d-flex justify-content-between align-items-center mt-auto">
+        <strong class="text-teal" style="color: var(--mc-teal)">@Model.ConsultationFee.ToString("0") EGP / visit</strong>
+    </div>
+    <div class="d-flex gap-2 mt-3">
+        <a class="btn btn-outline-teal flex-fill" asp-controller="Doctors" asp-action="Details" asp-route-id="@Model.Id">View profile</a>
+        <a class="btn btn-teal flex-fill" asp-controller="Doctors" asp-action="Book" asp-route-id="@Model.Id">Book now</a>
+    </div>
+</div>

@@ -1,0 +1,20 @@
+@model List<MediCare.Data.Models.ClinicSetting>
+@{
+    ViewData["Title"] = "Clinic Settings";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4" style="max-width:720px">
+    <h2 class="h5">Clinic settings</h2>
+    <p class="text-muted-mc small">These values are shown on the public site and used in reminders.</p>
+    <form asp-action="Settings" method="post" class="d-grid gap-3">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            <div>
+                <input type="hidden" asp-for="@Model[i].Key" />
+                <label class="form-label">@Model[i].Key</label>
+                <input asp-for="@Model[i].Value" class="form-control" />
+            </div>
+        }
+        <button class="btn btn-teal" type="submit">Save settings</button>
+    </form>
+</div>

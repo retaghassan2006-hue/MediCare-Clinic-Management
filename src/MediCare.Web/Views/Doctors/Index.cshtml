@@ -1,0 +1,65 @@
+@model MediCare.Web.ViewModels.DoctorSearchViewModel
+@{
+    ViewData["Title"] = "Our doctors";
+    var page = (int)(ViewBag.Page ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+}
+<div class="container container-mc py-5">
+    <p class="eyebrow mb-1">Our doctors</p>
+    <h1 class="page-h1">Find the right doctor for you</h1>
+    <p class="text-muted-mc">@ViewBag.TotalDoctors doctor(s) available — search by name or specialty, filter by specialization and availability.</p>
+
+    <div class="card card-mc p-3 p-md-4 mb-4">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="search">Search by name or specialty</label>
+                <input id="search" name="search" value="@ViewBag.Search" class="form-control" placeholder="e.g. Ahmed or Cardiology" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="specializationId">Specialty</label>
+                <select id="specializationId" name="specializationId" class="form-select">
+                    <option value="">All specialties</option>
+                    @foreach (var s in Model.Specializations)
+                    {
+                        <option value="@s.Id" selected="@(Model.SpecializationId == s.Id)">@s.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="availableOn">Available on</label>
+                <input id="availableOn" name="availableOn" type="date" value="@(Model.AvailableOn?.ToString("yyyy-MM-dd"))" class="form-control" />
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-teal w-100" type="submit">Search</button>
+            </div>
+        </form>
+    </div>
+
+    @if (!Model.Doctors.Any())
+    {
+        <div class="card card-mc p-5 text-center">
+            <h2 class="h5">No doctors match your search</h2>
+            <p class="text-muted-mc mb-3">Try a different name, specialty or date.</p>
+            <div><a class="btn btn-outline-teal" asp-action="Index">Clear filters</a></div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var d in Model.Doctors) { <div class="col-md-6 col-lg-4"><partial name="_DoctorCard" model="d" /></div> }
+        </div>
+        @if (totalPages > 1)
+        {
+            <nav class="mt-4" aria-label="Doctor pages">
+                <ul class="pagination justify-content-center">
+                    @for (var p = 1; p <= totalPages; p++)
+                    {
+                        <li class="page-item @(p == page ? "active" : "")">
+                            <a class="page-link" asp-action="Index" asp-route-page="@p" asp-route-search="@ViewBag.Search" asp-route-specializationId="@Model.SpecializationId" asp-route-availableOn="@(Model.AvailableOn?.ToString("yyyy-MM-dd"))">@p</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+</div>

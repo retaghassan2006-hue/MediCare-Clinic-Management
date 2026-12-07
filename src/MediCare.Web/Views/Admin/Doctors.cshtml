@@ -1,0 +1,37 @@
+@model List<MediCare.Data.Models.Doctor>
+@{
+    ViewData["Title"] = "Manage Doctors";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4">
+    <h2 class="h5 mb-3">All doctors (@Model.Count)</h2>
+    <div class="table-responsive">
+        <table class="table table-mc">
+            <thead><tr><th>Doctor</th><th>Specialization</th><th>Location</th><th>Fee</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                @foreach (var d in Model)
+                {
+                    <tr>
+                        <td><strong>@d.ApplicationUser?.FullName</strong><br /><span class="small text-muted-mc">@d.ApplicationUser?.Email</span></td>
+                        <td>@d.Specialization?.Name</td>
+                        <td>@(d.Location ?? "—")</td>
+                        <td>@d.ConsultationFee.ToString("0") EGP</td>
+                        <td><span class="pill @(d.IsApproved ? "pill-confirmed" : "pill-pending")">@(d.IsApproved ? "Approved" : "Pending")</span></td>
+                        <td class="text-end">
+                            @if (!d.IsApproved)
+                            {
+                                <form asp-action="ApproveDoctor" asp-route-id="@d.Id" method="post" class="d-inline"><button class="btn btn-sm btn-teal" type="submit">Approve</button></form>
+                            }
+                            else
+                            {
+                                <form asp-action="RejectDoctor" asp-route-id="@d.Id" method="post" class="d-inline"><button class="btn btn-sm btn-outline-secondary" type="submit">Revoke</button></form>
+                            }
+                            <a class="btn btn-sm btn-outline-teal" asp-controller="Doctors" asp-action="Details" asp-route-id="@d.Id">View</a>
+                            <form asp-action="DeleteDoctor" asp-route-id="@d.Id" method="post" class="d-inline" onsubmit="return confirm('Delete this doctor profile?')"><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

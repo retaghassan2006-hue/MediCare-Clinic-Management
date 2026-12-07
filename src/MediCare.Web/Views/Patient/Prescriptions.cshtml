@@ -1,0 +1,36 @@
+@model List<MediCare.Data.Models.Prescription>
+@{
+    ViewData["Title"] = "My Prescriptions";
+    Layout = "_WorkspaceLayout";
+}
+@if (!Model.Any())
+{
+    <div class="card card-mc p-5 text-center"><h2 class="h5">No prescriptions yet</h2><p class="text-muted-mc mb-0">Prescriptions from your visits will show up here.</p></div>
+}
+<div class="row g-3">
+    @foreach (var rx in Model)
+    {
+        var isActive = rx.CreatedAt >= DateTime.UtcNow.AddDays(-30);
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-mc h-100 p-4">
+                <div class="d-flex justify-content-between align-items-start">
+                    <p class="eyebrow mb-1">Prescription #@rx.Id</p>
+                    <span class="pill @(isActive ? "pill-active" : "pill-completed")">@(isActive ? "Active" : "Completed")</span>
+                </div>
+                <p class="mb-1"><strong>@rx.MedicalRecord?.Doctor?.ApplicationUser?.FullName</strong></p>
+                <p class="small text-muted-mc">@rx.CreatedAt.ToString("dd MMM yyyy") &middot; @rx.MedicalRecord?.Diagnosis</p>
+                <ul class="small mb-3">
+                    @foreach (var item in rx.Items.Take(3))
+                    {
+                        <li>@item.MedicationName — @item.Dosage, @item.Frequency (@item.Duration)</li>
+                    }
+                </ul>
+                @if (!string.IsNullOrWhiteSpace(rx.Notes)) { <p class="small text-muted-mc">@rx.Notes</p> }
+                <div class="d-flex gap-2 mt-auto">
+                    <a class="btn btn-outline-teal btn-sm flex-fill" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@rx.Id">View</a>
+                    <a class="btn btn-teal btn-sm flex-fill" asp-controller="Prescriptions" asp-action="Details" asp-route-id="@rx.Id">Print</a>
+                </div>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,28 @@
+@model MediCare.Web.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+    Layout = "_AuthLayout";
+}
+<div class="card card-mc p-4 p-md-5">
+    <p class="eyebrow mb-1">Welcome back</p>
+    <h1 class="h3 mb-1">Sign in to MediCare</h1>
+    <p class="text-muted-mc small">Your appointments, records and prescriptions are waiting.</p>
+    <form asp-action="Login" method="post" class="d-grid gap-3 mt-3">
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+        <div><label class="form-label" asp-for="Email"></label><input asp-for="Email" class="form-control" placeholder="you@example.com" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+        <div><label class="form-label" asp-for="Password"></label><input asp-for="Password" class="form-control" placeholder="Your password" /><span asp-validation-for="Password" class="text-danger small"></span></div>
+        <div class="form-check"><input asp-for="RememberMe" class="form-check-input" /><label class="form-check-label" asp-for="RememberMe">Remember me</label></div>
+        <button class="btn btn-teal btn-lg" type="submit">Sign in</button>
+    </form>
+    <p class="small text-center mt-3 mb-0">New to MediCare? <a asp-action="RegisterPatient" class="fw-semibold">Create a patient account</a> or <a asp-action="RegisterDoctor" class="fw-semibold">join as a doctor</a>.</p>
+    <div class="mt-4 p-3 rounded" style="background: var(--mc-teal-soft);">
+        <strong class="small">Demo accounts</strong>
+        <ul class="small mb-0 mt-1">
+            <li>Admin — admin@medicare.com / Admin123!</li>
+            <li>Doctor — doctor@medicare.com / Doctor123!</li>
+            <li>Patient — patient@medicare.com / Patient123!</li>
+        </ul>
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

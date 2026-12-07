@@ -1,0 +1,28 @@
+@model List<MediCare.Data.Models.Appointment>
+@{
+    ViewData["Title"] = "All Appointments";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h5 mb-0">All appointments (@Model.Count)</h2>
+        <a class="btn btn-outline-teal" asp-action="ExportAppointmentsCsv">Export CSV</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-mc">
+            <thead><tr><th>Date &amp; time</th><th>Doctor</th><th>Patient</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td>@a.AppointmentDateTime.ToString("dd MMM yyyy HH:mm")</td>
+                        <td>@a.Doctor?.ApplicationUser?.FullName <span class="small text-muted-mc">(@a.Doctor?.Specialization?.Name)</span></td>
+                        <td>@a.Patient?.ApplicationUser?.FullName</td>
+                        <td><span class="pill @(a.Status == MediCare.Data.Models.AppointmentStatus.Confirmed ? "pill-confirmed" : a.Status == MediCare.Data.Models.AppointmentStatus.Completed ? "pill-completed" : a.Status == MediCare.Data.Models.AppointmentStatus.Pending ? "pill-pending" : a.Status == MediCare.Data.Models.AppointmentStatus.Cancelled ? "pill-cancelled" : "pill-rejected")">@a.Status</span></td>
+                        <td class="text-end"><a class="btn btn-sm btn-outline-teal" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">Details</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

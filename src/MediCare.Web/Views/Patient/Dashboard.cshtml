@@ -1,0 +1,39 @@
+@model List<MediCare.Data.Models.Appointment>
+@{
+    ViewData["Title"] = "My Dashboard";
+    Layout = "_WorkspaceLayout";
+    var upcoming = ViewBag.Upcoming as List<MediCare.Data.Models.Appointment> ?? new();
+    var history = ViewBag.History as List<MediCare.Data.Models.Appointment> ?? new();
+}
+<p class="text-muted-mc">Welcome back — here is what's next for your care.</p>
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card card-mc p-4"><p class="eyebrow mb-1">Upcoming</p><h2 class="h3 mb-0">@upcoming.Count appointment(s)</h2></div></div>
+    <div class="col-md-4"><div class="card card-mc p-4"><p class="eyebrow mb-1">Total visits</p><h2 class="h3 mb-0">@Model.Count</h2></div></div>
+    <div class="col-md-4"><div class="card card-mc p-4"><p class="eyebrow mb-1">Next step</p><a class="btn btn-teal mt-1" asp-controller="Doctors" asp-action="Index">Book an appointment</a></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Upcoming appointments</h2>
+            @if (!upcoming.Any()) { <p class="text-muted-mc mb-0">No upcoming appointments. <a asp-controller="Doctors" asp-action="Index">Book one now</a>.</p> }
+            @foreach (var a in upcoming)
+            {
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-top py-3">
+                    <div><strong>@a.Doctor?.ApplicationUser?.FullName</strong> <span class="text-muted-mc">· @a.Doctor?.Specialization?.Name</span><br /><span class="small text-muted-mc">@a.AppointmentDateTime.ToString("dddd, dd MMM yyyy HH:mm") — @a.Status</span></div>
+                    <a class="btn btn-sm btn-outline-teal" asp-controller="Appointments" asp-action="Details" asp-route-id="@a.Id">Details</a>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card card-mc p-4">
+            <h2 class="h5">Recent history</h2>
+            @if (!history.Any()) { <p class="text-muted-mc mb-0">No past visits yet.</p> }
+            @foreach (var a in history)
+            {
+                <div class="border-top py-2"><strong>@a.Doctor?.ApplicationUser?.FullName</strong><br /><span class="small text-muted-mc">@a.AppointmentDateTime.ToString("dd MMM yyyy") — @a.Status</span></div>
+            }
+            <a class="btn btn-outline-teal w-100 mt-3" asp-controller="Patient" asp-action="Records">View medical records</a>
+        </div>
+    </div>
+</div>

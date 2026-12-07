@@ -1,0 +1,36 @@
+@model MediCare.Data.Models.Prescription
+@{
+    ViewData["Title"] = "Prescription";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4 p-md-5" style="max-width:760px">
+    <div class="d-flex justify-content-between align-items-start">
+        <div>
+            <p class="eyebrow mb-1">MediCare Clinic — Prescription #@Model.Id</p>
+            <h1 class="h3">Prescription</h1>
+        </div>
+        <button class="btn btn-teal no-print" onclick="window.print()">Print</button>
+    </div>
+    <hr />
+    <dl class="row">
+        <dt class="col-sm-4">Patient</dt><dd class="col-sm-8">@Model.MedicalRecord?.Patient?.ApplicationUser?.FullName</dd>
+        <dt class="col-sm-4">Doctor</dt><dd class="col-sm-8">@Model.MedicalRecord?.Doctor?.ApplicationUser?.FullName (@Model.MedicalRecord?.Doctor?.Specialization?.Name)</dd>
+        <dt class="col-sm-4">Date</dt><dd class="col-sm-8">@Model.CreatedAt.ToString("dd MMMM yyyy")</dd>
+        <dt class="col-sm-4">Diagnosis</dt><dd class="col-sm-8">@Model.MedicalRecord?.Diagnosis</dd>
+    </dl>
+    <h2 class="h5 mt-3">Medications</h2>
+    <table class="table table-mc">
+        <thead><tr><th>Medication</th><th>Dosage</th><th>Frequency</th><th>Duration</th></tr></thead>
+        <tbody>
+            @foreach (var item in Model.Items)
+            {
+                <tr><td>@item.MedicationName</td><td>@item.Dosage</td><td>@item.Frequency</td><td>@item.Duration</td></tr>
+            }
+        </tbody>
+    </table>
+    @if (!string.IsNullOrWhiteSpace(Model.Notes)) { <p><strong>Notes:</strong> @Model.Notes</p> }
+    <p class="small text-muted-mc mt-4">MediCare Clinic · 123 Health Street, Nasr City, Cairo · +20 2 1234 5678</p>
+    <div class="d-flex gap-2 no-print">
+        <a class="btn btn-outline-teal" asp-controller="Patient" asp-action="Prescriptions">Back to prescriptions</a>
+    </div>
+</div>

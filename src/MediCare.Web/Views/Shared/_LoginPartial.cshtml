@@ -1,0 +1,28 @@
+@if (SignInManager.IsSignedIn(User))
+{
+    var name = UserManager.GetUserAsync(User).Result?.FullName ?? User.Identity?.Name;
+    var initials = string.Join("", (name ?? "M").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => w[0])).ToUpperInvariant();
+    <div class="dropdown">
+        <button class="btn d-flex align-items-center gap-2 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="avatar-circle avatar-sm">@initials</span>
+            <span class="d-none d-md-inline fw-semibold">@name</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow">
+            @if (User.IsInRole("Admin")) { <li><a class="dropdown-item" asp-controller="Admin" asp-action="Dashboard">Admin dashboard</a></li> }
+            else if (User.IsInRole("Doctor")) { <li><a class="dropdown-item" asp-controller="Doctor" asp-action="Dashboard">Doctor dashboard</a></li> }
+            else if (User.IsInRole("Patient")) { <li><a class="dropdown-item" asp-controller="Patient" asp-action="Dashboard">My dashboard</a></li> }
+            <li><a class="dropdown-item" asp-controller="Notifications" asp-action="Index">Notifications</a></li>
+            <li><hr class="dropdown-divider" /></li>
+            <li>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="px-3 py-1">
+                    <button type="submit" class="btn btn-link text-danger text-decoration-none p-0">Sign out</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+}
+else
+{
+    <a class="btn btn-outline-teal me-2" asp-controller="Account" asp-action="Login">Sign in</a>
+    <a class="btn btn-teal" asp-controller="Account" asp-action="RegisterPatient">Register</a>
+}

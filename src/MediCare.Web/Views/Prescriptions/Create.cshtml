@@ -1,0 +1,24 @@
+@model MediCare.Web.ViewModels.PrescriptionViewModel
+@{
+    ViewData["Title"] = "New Prescription";
+    Layout = "_WorkspaceLayout";
+}
+<div class="card card-mc p-4" style="max-width:760px">
+    <p class="eyebrow mb-1">New prescription</p>
+    <h2 class="h4">Prescription for @Model.PatientName</h2>
+    <form asp-action="Create" method="post" class="d-grid gap-3 mt-3">
+        <input type="hidden" asp-for="MedicalRecordId" />
+        <div><label class="form-label" asp-for="Notes"></label><textarea asp-for="Notes" rows="2" class="form-control" placeholder="e.g. Take with food. Complete the full course."></textarea></div>
+        <h3 class="h6">Medications</h3>
+        @for (var i = 0; i < Model.Items.Count; i++)
+        {
+            <div class="row g-2 border rounded p-2">
+                <div class="col-md-4"><input asp-for="Items[i].MedicationName" class="form-control" placeholder="Medication name" /></div>
+                <div class="col-md-2"><input asp-for="Items[i].Dosage" class="form-control" placeholder="Dosage" /></div>
+                <div class="col-md-3"><input asp-for="Items[i].Frequency" class="form-control" placeholder="Frequency" /></div>
+                <div class="col-md-3"><input asp-for="Items[i].Duration" class="form-control" placeholder="Duration" /></div>
+            </div>
+        }
+        <button class="btn btn-teal" type="submit">Save prescription</button>
+    </form>
+</div>
